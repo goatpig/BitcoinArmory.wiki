@@ -28,10 +28,78 @@ $ python3 c20p1305_cffi.py --libbtc_path=path/to/libbtc
 
 # Building on Windows
 
-> [!WARNING]  
-> The instructions below may be outdated and will be updated in time.
+## 1. Installing pre-requisites
+- MSVC (Visual Studio Community): https://visualstudio.microsoft.com/downloads/
+- MSYS2: https://www.msys2.org/
+- Python 3.
+- Git for Windows: https://gitforwindows.org/
 
-Building on Windows however is more complicated and involves downloading and manually installing 7 packages, as well as Microsoft Visual Studio to compile the C++ code and create a Python module. You can find the build instructions here: https://github.com/goatpig/BitcoinArmory/blob/master/windowsbuild/Windows_build_notes.md
+## 2. Installing build tools
+As you will be exclusively using **MSYS2 MINGW64**, make sure you have opened that and not the UCRT/MSYS/CLANG terminal.
+```
+pacman -Syu
+pacman -S autoconf automake libtoolize mingw-w64-x86_64-gcc mingw-w64-x86_64-libevent mingw-w64-x86_64-make mingw-w64-x86_64-cmake mingw-w64-x86_64-ninja git
+```
+Next, create a symlink for the cmake binary in order to use the `cmake` command in MinGW64:
+1.  Open command prompt and navigate to `<your MSYS2 installation path>\mingw64\bin`
+2.  Run `mklink make mingw32-make.exe`
+
+## 3. Installing Python dependencies
+```
+python -m venv .venv
+.venv\Scripts\activate.bat
+pip install pyside6 qtpy cffi
+```
+
+## 4. Building dependencies
+Pick a single folder in which you will download all dependencies as well as BitcoinArmory's source. From there, clone and build the dependencies using MinGW64:
+1. [libbtc](https://github.com/libbtc/libbtc):
+```
+git clone https://github.com/libbtc/libbtc.git
+cd libbtc
+sh autogen.sh
+./configure --disable-wallet --disable-tools --disable-net
+make
+```
+2. [libwebsockets](https://github.com/warmcat/libwebsockets):
+```
+git clone https://github.com/warmcat/libwebsockets.git
+cd libwebsockets
+git checkout v4.3.3
+mkdir build & cd build
+cmake -G Ninja -DLWS_WITH_SSL=OFF ..
+ninja
+```
+3. [LMDB](https://github.com/LMDB/lmdb):
+```
+git clone https://github.com/LMDB/lmdb.git
+cd libraries/liblmdb
+make
+```
+4. [Cap'n Proto](https://github.com/capnproto/capnproto):
+```
+git clone https://github.com/capnproto/capnproto.git
+cd capnproto
+git checkout v1.0.2
+mkdir build & cd build
+cmake -G Ninja ..
+ninja
+```
+
+## 5. Building Armory
+```
+git clone https://github.com/goatpig/BitcoinArmory
+cd BitcoinArmory
+mkdir build & cd build
+cmake -G Ninja ..
+ninja
+```
+> [!WARNING]
+> If you have cloned and built the dependencies to a folder that is **NOT** shared with BitcoinArmory, this will fail! In order to make it work, you must execute `cmake` using `cmake -G Ninja .. -DTHIRD_PARTY_PATH=path/to/dependencies`.
+
+## 6. Building `c20p1305_cffi`
+
+Clone the [c20p1305_cffi](https://github.com/goatpig/c20p1305_cffi.git) repository and follow the build instructions under https://github.com/goatpig/c20p1305_cffi.
 
 # Building on MacOS X
 

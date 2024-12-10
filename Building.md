@@ -30,8 +30,8 @@ Compiling in Linux has proven to be quite easy. There are only a couple of depen
 
 ## 1. Installing pre-requisites
 - MSVC (Visual Studio Community): https://visualstudio.microsoft.com/downloads/
-- MSYS2: https://www.msys2.org/
-- Python 3.
+- MSYS2: ONLY DOWNLOAD the installer of MSYS2 from https://www.msys2.org/ and FOLLOW the setup instructions in the current document
+- Python 3.12
 - Git for Windows: https://gitforwindows.org/
 
 ## 2. Installing build tools
@@ -52,7 +52,14 @@ pip install pyside6 qtpy cffi pycapnp setuptools
 ```
 
 ## 4. Building dependencies
-Pick a single folder in which you will download all dependencies as well as BitcoinArmory's source. From there, clone and build the dependencies using MinGW64:
+Pick a single folder in which you will download all dependencies as well as BitcoinArmory's source. From there, clone and build the dependencies using MinGW64.
+> [!NOTE]
+> Be sure to use a separate `build` directory while building dependencies for LWS, Cap'n Proto, BitcoinArmory and c20p1305_cffi. That way you can always remove it for a clean reset if needed:
+> ```
+> rm -r build 
+> mkdir build 
+> cd build 
+> ```
 1. [libbtc](https://github.com/libbtc/libbtc):
    ```
    git clone https://github.com/libbtc/libbtc.git
